@@ -1,7 +1,8 @@
 // Finanças da Casa — service worker: funciona offline e pega atualizações quando há internet.
-const CACHE = 'financas-v12';
-const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/chart.umd.js', 'vendor/supabase.js', 'extrato.js',
-  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
+const CACHE = 'financas-v13';
+const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'vendor/chart.umd.js', 'vendor/supabase.js', 'extrato.js', 'sync.js',
+  'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'vendor/xlsx.full.min.js',
+  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

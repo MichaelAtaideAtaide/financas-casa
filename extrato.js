@@ -1,6 +1,7 @@
 /* Finanças da Casa — leitura de extratos (PDF, OFX, CSV/texto) e classificação automática.
    Tudo roda no aparelho: o arquivo do extrato não é enviado para nenhum servidor. */
 (function () {
+  const W = typeof window !== 'undefined' ? window : globalThis;
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   // valores como "-R$ 1.100,00", "R$ 84,93", "-84,93", "1.234,56 D"
   const moneyRe = /(-)?\s*(?:R\s*\$\s*)?(-)?(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d)(\s*[DC]\b)?/g;
@@ -20,7 +21,7 @@
 
   /* ---------- PDF → linhas de texto ---------- */
   async function pdfParaLinhas(buf) {
-    const lib = window.pdfjsLib;
+    const lib = W.pdfjsLib;
     if (!lib) throw new Error('leitor de PDF indisponível');
     lib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
     const doc = await lib.getDocument({ data: buf }).promise;
@@ -165,7 +166,7 @@
       for (const [re, cat, sub] of REGRAS_RECEITA) if (re.test(n) && existe(cat)) return { cat, sub, conf: 'sugerida', motivo: 'Entrada identificada pela descrição' };
       return { cat: existe('Renda extra') && ehTransfer(n) ? 'Renda extra' : (existe('Outras receitas') ? 'Outras receitas' : ''), sub: '', conf: 'revisar', motivo: 'Entrada de dinheiro: confira a origem' };
     }
-    if (/nu pagamentos|pagamento (de )?fatura|pagto (de )?fatura|pag(amento|to)? cartao|fatura cartao/.test(n)) return { cat: existe('Outras despesas') ? 'Outras despesas' : '', sub: '', conf: 'revisar', motivo: 'Pode ser o pagamento da fatura do cartão. Se você já lança as compras na aba Cartões, desmarque esta linha para não contar duas vezes.' };
+    if (/nu pagamentos|pagamento (de )?fatura|pagto (de )?fatura|pag(amento|to)? cartao|fatura cartao/.test(n)) return { cat: existe('Outras despesas') ? 'Outras despesas' : '', sub: '', fatura: true, conf: 'revisar', motivo: 'Pagamento da fatura do cartão. A linha começa desmarcada: se as compras já estão na aba Cartões, importar aqui contaria duas vezes.' };
     for (const [re, cat, sub] of REGRAS) if (re.test(n)) {
       if (existe(cat) || ctx.criaveis.includes(cat)) return { cat, sub, conf: 'sugerida', motivo: 'Identificado pelo nome do estabelecimento' };
     }
@@ -177,5 +178,5 @@
 
   const chaveMov = tx => tx.saldo == null ? null : [tx.data, tx.valor.toFixed(2), tx.saldo.toFixed(2)].join('|');
   function chaveDeExt(ext) { const p = String(ext || '').replace(/^ext-/, '').split('|'); if (p.length < 4 || !p[p.length - 1] || !/^\d{4}-\d{2}-\d{2}$/.test(p[0])) return null; return [p[0], p[1], p[p.length - 1]].join('|'); }
-  window.Extrato = { chaveMov, chaveDeExt, lerArquivo, parseLinhas, parseOFX, pdfParaLinhas, classificar, chave, descricao, idMov, norm };
+  W.Extrato = { chaveMov, chaveDeExt, lerArquivo, parseLinhas, parseOFX, pdfParaLinhas, classificar, chave, descricao, idMov, norm };
 })();
