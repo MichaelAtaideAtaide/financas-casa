@@ -152,6 +152,9 @@
     const rg = mergeMap(base.regras, local.regras, server.regras);
     out.regras = rg.value;
     rg.fields.forEach(k => conflicts.push({ id: 'regra:' + k, msg: 'Classificação de “' + k + '” alterada nos dois aparelhos' }));
+    const asg = mergeMap(base.assinaturas, local.assinaturas, server.assinaturas);
+    out.assinaturas = asg.value;
+    asg.fields.forEach(k => conflicts.push({ id: 'assinatura:' + k, msg: 'Gasto repetido “' + k + '” marcado nos dois aparelhos' }));
     out.orcHist = mergeOrc(base.orcHist, local.orcHist, server.orcHist, conflicts);
     const bb = mergeEntities(bancosDe(base), bancosDe(local), bancosDe(server), idBanco);
     out.bancos = bb.items;
@@ -163,7 +166,7 @@
     const cats = mergeCats(base.categorias, local.categorias, server.categorias);
     out.categorias = cats.items;
     cats.conflicts.forEach(c => conflicts.push(c));
-    const known = new Set(['categorias', 'bancos', 'banco', 'regras', 'orcHist', 'migr', 'reservaMeses', 'chequeMeses', 'regime', 'tema', 'exemplo']);
+    const known = new Set(['categorias', 'bancos', 'banco', 'regras', 'assinaturas', 'orcHist', 'migr', 'reservaMeses', 'chequeMeses', 'regime', 'tema', 'exemplo']);
     new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(server)]).forEach(k => {
       if (!known.has(k)) escalar(base, local, server, k, conflicts, out);
     });
