@@ -12,7 +12,8 @@ O site é estático (GitHub Pages). Não há etapa de build. A planilha fica no 
 - Importar extrato de conta (lançamentos) ou fatura de cartão (compras). Pagamento de fatura começa desmarcado.
 - Colar planilha preserva o sinal. Categoria nova só é criada depois de uma confirmação, com o tipo certo.
 - Desfazer a última alteração deste aparelho, backup JSON e restauração, além do Excel.
-- A cópia offline fica no aparelho e sobe quando a rede volta. O service worker (`financas-v13`) também guarda o leitor de PDF e a exportação, para a primeira leitura offline não quebrar.
+- A cópia offline fica no aparelho e sobe quando a rede volta. O service worker (`financas-v14`) também guarda o leitor de PDF e a exportação, para a primeira leitura offline não quebrar.
+- No Painel: quanto ainda pode gastar por dia, revisão da semana, caixa dos próximos 30 dias e gastos que se repetem (assinaturas e contas fixas). Esconder um item grava só `config.assinaturas`, sem apagar lançamento.
 
 ## Backup
 

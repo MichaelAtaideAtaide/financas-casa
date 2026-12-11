@@ -268,7 +268,7 @@ tr.pend td{background:color-mix(in srgb,var(--warn-soft) 35%,transparent)}
 .chplan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface2);font-size:.9rem}
 .chplan input{width:56px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px;color:var(--fg)}
 .banner.alerta{background:var(--neg-soft);border-color:var(--neg)}
-body.ro [data-act="meta-cheque"],body.ro [data-act^="imp-"],body.ro [data-act^="pagar"],body.ro [data-act^="desfazer"],body.ro [data-act="desfazer"],body.ro [data-act="restaurar"],body.ro [data-act="restaurar-go"],body.ro [data-act^="conflito-"],body.ro [data-act="add-banco"],body.ro [data-act="del-banco"],body.ro [data-act="colar-confirmar"],body.ro [data-act^="criar"],body.ro [data-act="nova-compra"],
+body.ro [data-act="meta-cheque"],body.ro [data-act^="imp-"],body.ro [data-act^="pagar"],body.ro [data-act^="desfazer"],body.ro [data-act="desfazer"],body.ro [data-act="restaurar"],body.ro [data-act="restaurar-go"],body.ro [data-act^="conflito-"],body.ro [data-act="add-banco"],body.ro [data-act="del-banco"],body.ro [data-act="colar-confirmar"],body.ro [data-act="ocultar-assinatura"],body.ro [data-act^="criar"],body.ro [data-act="nova-compra"],
 body.ro [data-act^="add"],body.ro [data-act^="del"],body.ro [data-act^="form"],body.ro [data-act="criar-padrao"],body.ro [data-act="limpar"],body.ro details.imp{display:none!important}
 @media (max-width:560px){.who .em{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -330,7 +330,12 @@ header.top{
 .kpi .v{letter-spacing:-.02em}
 nav.tabs{gap:6px;padding-bottom:10px}
 nav.tabs button{border:0;border-radius:999px;padding:8px 14px;transition:background .22s ease,color .22s ease,transform .15s ease}
-nav.tabs button[aria-selected="true"]{color:var(--on);background:linear-gradient(135deg,var(--g1),var(--g2));border-bottom-color:transparent;box-shadow:0 6px 16px color-mix(in srgb, var(--g1) 35%, transparent)}
+nav.tabs button[aria-selected="true"]{color:#fff;background:linear-gradient(135deg,#3730a3,#0f766e);border-bottom-color:transparent;text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:0 6px 16px color-mix(in srgb, var(--g1) 35%, transparent)}
+nav.tabs button{color:#1a2236;background:rgba(255,255,255,.92);border:1px solid rgba(20,25,43,.14);font-weight:600}
+:root[data-theme="dark"] nav.tabs button{color:#e8eefc;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+:root[data-theme="dark"] nav.tabs button[aria-selected="true"]{color:#071410;background:linear-gradient(135deg,#c7d2fe,#5eead4);text-shadow:none;border-color:transparent}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs button{color:#e8eefc;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+:root:not([data-theme="light"]) nav.tabs button[aria-selected="true"]{color:#071410;background:linear-gradient(135deg,#c7d2fe,#5eead4);text-shadow:none;border-color:transparent}}
 nav.tabs button:hover{transform:translateY(-1px)}
 .btn{transition:transform .15s ease, filter .15s ease, background .15s ease}
 .btn:hover{transform:translateY(-1px)}
@@ -428,6 +433,7 @@ main.in{animation:sobe .32s ease}
 <script src="config.js"></script>
 <script src="extrato.js"></script>
 <script src="sync.js"></script>
+<script src="casa.js"></script>
 <script>
 (function(){
 const LS_KEY='financas-casa-v1';
@@ -495,6 +501,7 @@ const pad2=n=>String(n).padStart(2,'0');
 function mdiff(a,b){const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return (y2-y1)*12+(m2-m1)}
 function diasNoMes(m){return new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()}
 const fmtData=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'—';
+function addDias(iso,n){const d=new Date(iso+'T12:00');d.setDate(d.getDate()+n);const z=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
 const diaSemana=d=>d?['dom','seg','ter','qua','qui','sex','sáb'][new Date(d+'T12:00').getDay()]:'';
 function cartaoDe(id){return S.cart.itens.find(c=>c.id===id)}
 /* mês em que vence a fatura da 1ª parcela: compra após o fechamento vai para a fatura seguinte */
@@ -743,13 +750,67 @@ function bannerRestaurar(){if(S.confirm!=='restaurar'||!S.backupPend)return '';c
 function delta(v,ant,inv){if(!ant)return '<span class="d">sem mês anterior</span>';const d=(v-ant)/Math.abs(ant);const good=inv?d<0:d>0;return `<span class="d"><span class="${good?'up':'down'}">${d>=0?'▲':'▼'} ${P(Math.abs(d))}</span> vs ${labM(addM(S.mes,-1))}</span>`}
 function chipsPainel(a){const top=Object.entries(a.porCat).filter(([n])=>catInfo(n).tipo==='despesa'&&a.porCat[n]>0).sort((x,y)=>y[1]-x[1]).slice(0,4);
   return `<div class="qchips">${top.map(([n,v])=>`<button class="qchip" data-act="ver-cat" data-c="${esc(n)}">${esc(n)} <b>${R(v)}</b></button>`).join('')}<button class="qchip" data-act="atalho" data-t="lanc">Lançamentos</button><button class="qchip" data-act="atalho" data-t="contas">Contas a vencer</button><button class="qchip" data-act="atalho" data-t="cart">Cartões</button></div>`}
+function vPlanoGasto(){
+  if(!window.Casa)return '';
+  const a=agg(S.mes);
+  const previstas=cats().filter(c=>c.tipo==='receita').reduce((s,c)=>s+orc(c,S.mes),0);
+  const abertas=contasDoMes(S.mes).filter(x=>!x.pago&&x.tipo==='conta').reduce((s,x)=>s+(+x.valor||0),0);
+  const p=Casa.planoGastos({rendaRealizada:a.rec,rendaPrevista:previstas,despesas:a.desp,contasAbertas:abertas,hoje:hoje(),mes:S.mes});
+  const dia=p.porDia!=null,neg=p.livre<0;
+  return `<section class="plano ${neg?'neg':''}" id="plano-gasto" aria-label="Quanto ainda pode gastar">
+    <div class="pl-head"><h2>${dia?'Ainda pode gastar':'Sobra do mês'}</h2><span class="hint">${p.prevista?'usando a receita prevista do orçamento, porque ainda não há receita lançada':'receita do mês, menos o que já entrou na conta e as contas que ainda vão sair'}</span></div>
+    <div class="pl-grid">
+      <div class="pl-tile pl-main"><span class="pl-l">${dia?'Por dia, até o fim do mês':'Disponível no mês'}</span><span class="pl-v big">${dia?R(p.porDia):R(p.livre)}</span><span class="pl-sub">${dia?`${p.dias} ${p.dias===1?'dia':'dias'} · ${R(p.livre)} no total`:'contas em aberto já descontadas'}</span></div>
+      <div class="pl-tile"><span class="pl-l">${p.prevista?'Receita prevista':'Receita do mês'}</span><span class="pl-v">${R(p.renda)}</span></div>
+      <div class="pl-tile"><span class="pl-l">Já no mês</span><span class="pl-v">${R(p.despesas)}</span><span class="pl-sub">lançamentos e parcelas do cartão</span></div>
+      <div class="pl-tile"><span class="pl-l">Contas ainda abertas</span><span class="pl-v">${R(p.contasAbertas)}</span><span class="pl-sub">o que ainda não virou lançamento</span></div>
+    </div></section>`;
+}
+function vRevisao(){
+  const a=agg(S.mes);
+  const est=cats().filter(c=>c.tipo==='despesa'&&orc(c)>0&&(a.porCat[c.nome]||0)>orc(c));
+  const venc=proximosVenc();
+  const outras=S.lanc.filter(l=>ym(dataRef(l))===S.mes&&l.cat==='Outras despesas');
+  const itens=[];
+  if(est.length)itens.push(`<li><span class="chip atencao">plano</span><div><b>${est.length} ${est.length>1?'categorias passaram':'categoria passou'} do orçado</b><p><button class="btn mini" data-act="ir-orc">Abrir orçamento</button></p></div></li>`);
+  if(venc.length)itens.push(`<li><span class="chip atencao">7 dias</span><div><b>${venc.length} ${venc.length>1?'contas vencidas ou a vencer':'conta vencida ou a vencer'} em 7 dias</b><p><button class="btn mini" data-act="atalho" data-t="contas">Ver contas</button></p></div></li>`);
+  if(outras.length)itens.push(`<li><span class="chip atencao">rever</span><div><b>${outras.length} ${outras.length>1?'lançamentos estão':'lançamento está'} em Outras despesas</b><p><button class="btn mini" data-act="ver-cat" data-c="Outras despesas">Classificar</button></p></div></li>`);
+  if(!itens.length)itens.push(`<li><span class="chip ok">em dia</span><div><b>Nada urgente nesta semana</b><p>As categorias estão dentro do plano e não há conta vencendo nos próximos 7 dias.</p></div></li>`);
+  return `<section class="panel"><h2>Revisão da semana</h2><p class="sub">Um minuto antes de gastar de novo. É o hábito que faz o plano valer.</p><ul class="findings">${itens.join('')}</ul></section>`;
+}
+function vCaixa(){
+  const ini=hoje(),fim=addDias(ini,30),ev=[],meses=new Set([ym(ini),ym(fim)]);
+  for(const m of meses){for(const x of contasDoMes(m)){if(x.pago||!x.venc||x.venc<ini||x.venc>fim)continue;ev.push({data:x.venc,nome:nomeConta(x),valor:-(+x.valor||0)})}}
+  for(const l of S.lanc){if(catInfo(l.cat).tipo!=='receita'||l.pago!==false)continue;const d=dataPag(l);if(!d||d<ini||d>fim)continue;ev.push({data:d,nome:l.desc||l.cat||'Receita',valor:+l.valor||0})}
+  ev.sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome));
+  const saldo=bancos().reduce((s,b)=>s+(+b.saldo||0),0);
+  if(!ev.length&&!bancos().length)return '';
+  const proj=window.Casa?Casa.projetarCaixa(saldo,ev):ev.map(e=>({...e,depois:saldo}));
+  const menor=proj.reduce((m,e)=>!m||e.depois<m.depois?e:m,null);
+  const linhas=proj.slice(0,8).map(e=>`<tr><td>${fmtData(e.data)} <span class="hint">${diaSemana(e.data)}</span></td><td>${esc(e.nome)}</td><td class="n ${e.valor<0?'down':'up'}">${R(e.valor)}</td><td class="n ${e.depois<0?'down':''}">${R(e.depois)}</td></tr>`).join('');
+  return `<section class="panel"><h2>Caixa nos próximos 30 dias</h2><p class="sub">Começa no saldo das contas (${R(saldo)}) e aplica o que ainda não foi pago. ${menor?`O ponto mais baixo fica em <b class="${menor.depois<0?'down':''}">${R(menor.depois)}</b> no dia ${fmtData(menor.data)}.`:'Sem saídas previstas, o saldo permanece.'}</p>
+    ${linhas?`<div class="tablewrap"><table><thead><tr><th>Quando</th><th>Movimento</th><th class="n">Valor</th><th class="n">Saldo depois</th></tr></thead><tbody>${linhas}</tbody></table></div>`:'<p class="hint">Nada a pagar nem a receber nesse período.</p>'}${proj.length>8?`<p class="hint">Há mais ${proj.length-8} movimentos. A lista mostra os oito primeiros; o ponto mais baixo considera todos.</p>`:''}</section>`;
+}
+function vAssinaturas(){
+  if(!window.Casa||!window.Extrato)return '';
+  const mov=[];
+  for(const l of S.lanc){if(catInfo(l.cat).tipo==='receita')continue;mov.push({desc:l.desc||'',data:l.data||l.dataPag||'',valor:Math.abs(+l.valor||0)})}
+  for(const cp of (S.cart.compras||[])){if(nParc(cp)!==1)continue;mov.push({desc:cp.desc||'',data:cp.data||'',valor:Math.abs(+cp.valor||0)})}
+  const oculto=(S.config&&S.config.assinaturas)||{};
+  const lista=Casa.detectarAssinaturas(mov,Extrato.norm).filter(a=>!(oculto[a.chave]&&oculto[a.chave].oculto));
+  if(!lista.length)return '';
+  const mes=lista.reduce((s,a)=>s+a.tipico,0);
+  const rows=lista.slice(0,8).map(a=>`<tr><td>${esc(a.nome)}</td><td class="n">${R(a.tipico)}</td><td class="n">${R(a.anual)}</td><td class="hint">${a.meses} meses · últ. ${fmtData(a.ultima)}</td><td><button class="btn ghost mini" data-act="ocultar-assinatura" data-chave="${esc(a.chave)}">Não é fixo</button></td></tr>`).join('');
+  return `<section class="panel" id="assinaturas"><h2>Gastos que se repetem</h2><p class="sub">Mesmo nome e valor parecido em mais de um mês. Juntos, cerca de <b>${R(mes)} por mês</b> (${R(mes*12)} por ano). É aqui que uma assinatura esquecida aparece.</p>
+    <div class="tablewrap"><table><thead><tr><th>Nome</th><th class="n">No mês</th><th class="n">No ano</th><th>Onde apareceu</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${lista.length>8?`<p class="hint">Mais ${lista.length-8} itens ficaram de fora desta lista.</p>`:''}</section>`;
+}
 function vPainel(){
   const a=agg(S.mes),ant=agg(addM(S.mes,-1)),pt=patrTot(),ess=mediaEssencial(),alvo=S.config.reservaMeses||6;
   const cob=ess?pt.liq/ess:NaN;
   const e=a.rec?a.grupo.Essencial/a.rec:0,l=a.rec?a.grupo['Estilo de vida']/a.rec:0,f=a.rec?Math.max(0,(a.rec-a.cons))/a.rec:0;
   const ruleRow=(nome,v,alvo,cor,inv)=>{const ok=inv?v>=alvo:v<=alvo;return `<div class="row"><span>${nome}</span><div class="track"><div class="fill" style="width:${Math.min(100,v*100)}%;background:${ok?'var(--accent)':'var(--neg)'}"></div><div class="mark" style="left:${alvo*100}%" title="Referência ${alvo*100}%"></div></div><b class="${ok?'up':'down'}" style="text-align:right">${P(v)}</b></div>`};
   const fs=analise();
-  return `${alertaCheque()}<section class="kpis">
+  return `${alertaCheque()}${vPlanoGasto()}<section class="kpis">
     <div class="kpi"><span class="l">Receitas</span><span class="v">${R(a.rec)}</span>${delta(a.rec,ant.rec)}</div>
     <div class="kpi"><span class="l">Despesas totais</span><span class="v">${R(a.desp)}</span>${delta(a.desp,ant.desp,true)}</div>
     <div class="kpi"><span class="l">Sobra em caixa</span><span class="v ${a.sobra<0?'down':''}">${R(a.sobra)}</span><span class="d">receitas − despesas totais</span></div>
@@ -758,6 +819,8 @@ function vPainel(){
     <div class="kpi"><span class="l">Reserva de emergência</span><span class="v">${isFinite(cob)?cob.toFixed(1).replace('.',',')+' meses':'—'}</span><span class="d">meta: ${alvo} meses de gastos essenciais</span></div>
   </section>
   ${chipsPainel(a)}
+  ${vRevisao()}
+  ${vCaixa()}
   ${painelVencimentos()}
   <section class="panel"><h2>Receitas × despesas</h2><p class="sub">Últimos 12 meses até ${labMesLongo(S.mes)}. A linha mostra a sobra de cada mês.</p><div class="chartbox"><canvas id="chFluxo" role="img" aria-label="Gráfico de receitas e despesas por mês"></canvas></div></section>
   <div class="grid2">
@@ -768,6 +831,7 @@ function vPainel(){
       <div class="chartbox sm" style="height:170px;margin-top:8px"><canvas id="chGrupo" role="img" aria-label="Evolução dos grupos de despesa"></canvas></div>
     </section>
   </div>
+  ${vAssinaturas()}
   <section class="panel"><h2>Análise do mês</h2><p class="sub">Leitura automática de ${labMesLongo(S.mes)}, atualizada a cada lançamento.</p>
     <ul class="findings">${fs.map(x=>`<li><span class="chip ${x.n}">${x.n==='ok'?'ok':x.n==='atencao'?'atenção':'crítico'}</span><b>${esc(x.t)}</b><p>${esc(x.p)}</p></li>`).join('')}</ul></section>`;
 }
@@ -1155,6 +1219,7 @@ document.addEventListener('click',e=>{
   if(act==='del-banco'){if(S.confirm!=='delbk'+id){S.confirm='delbk'+id;b.textContent='Excluir esta conta?';return}S.confirm=null;S.config.bancos=bancos().filter(x=>x.id!==id);espelharBanco();mark('config');render();return}
   if(act==='ver-cat'){S.tab='lanc';S.fcat=b.dataset.c||'';S.fsemsub=false;S.todos=false;S.q='';S.anim=true;render();window.scrollTo({top:0});return}
   if(act==='atalho'){S.tab=b.dataset.t;S.anim=true;render();window.scrollTo({top:0});return}
+  if(act==='ocultar-assinatura'){const chave=b.dataset.chave;if(!chave)return;lembrar();S.config.assinaturas=S.config.assinaturas||{};S.config.assinaturas[chave]={...(S.config.assinaturas[chave]||{}),oculto:true};mark('config');render();toast('Esse item saiu da lista de gastos repetidos.');return}
   if(act==='imp-modo'){S.impModo=b.dataset.t==='fatura'?'fatura':'conta';S.imp=null;S.impErro=null;render();return}
   if(act==='desfazer-acao'){desfazerUltimo();return}
   if(act==='backup'){baixarBackup();return}

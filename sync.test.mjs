@@ -78,3 +78,13 @@ test('compras de cartão criadas nos dois aparelhos se somam', () => {
   assert.equal(r.data.compras.length, 2);
   assert.equal(r.data.pagas['k|2026-12'], '2026-12-10');
 });
+
+test('ocultar gastos repetidos em aparelhos diferentes fica com os dois', () => {
+  const base = { categorias: [cat('Moradia', 0)], assinaturas: {} };
+  const local = { categorias: [cat('Moradia', 0)], assinaturas: { netflix: { oculto: true } } };
+  const server = { categorias: [cat('Moradia', 0)], assinaturas: { spotify: { oculto: true } } };
+  const r = mergeDoc('config', base, local, server);
+  assert.equal(r.conflicts.length, 0);
+  assert.equal(r.data.assinaturas.netflix.oculto, true);
+  assert.equal(r.data.assinaturas.spotify.oculto, true);
+});
